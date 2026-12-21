@@ -1,0 +1,447 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#090a12">
+<title>GameForge — Share Your Experience</title>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+
+<style>
+:root{
+ --bg:#090a12;
+ --panel:#11131f;
+ --purple:#9365ff;
+ --blue:#537bff;
+ --text:#f5f5ff;
+ --muted:#898da5;
+ --border:rgba(255,255,255,.09);
+}
+*{margin:0;padding:0;box-sizing:border-box}
+body{
+ font-family:Inter,sans-serif;
+ background:var(--bg);
+ color:var(--text);
+ min-height:100vh;
+ overflow-x:hidden;
+}
+body:before{
+ content:"";
+ position:fixed;
+ width:550px;height:550px;
+ background:#7139e52b;
+ filter:blur(120px);
+ border-radius:50%;
+ top:-240px;left:-160px;
+ pointer-events:none;
+}
+body:after{
+ content:"";
+ position:fixed;
+ width:500px;height:500px;
+ background:#275ce52b;
+ filter:blur(130px);
+ border-radius:50%;
+ bottom:-280px;right:-180px;
+ pointer-events:none;
+}
+.page{position:relative;z-index:1;min-height:100vh}
+.nav{
+ max-width:1150px;
+ margin:auto;
+ padding:27px 25px;
+ display:flex;
+ align-items:center;
+ justify-content:space-between;
+}
+.brand{
+ display:flex;align-items:center;gap:11px;
+ font-weight:900;letter-spacing:1.5px;
+ font-size:19px;
+}
+.brand-icon{
+ width:39px;height:39px;
+ display:grid;place-items:center;
+ border-radius:12px;
+ background:linear-gradient(135deg,#9365ff,#4f6aff);
+ font-size:21px;
+ box-shadow:0 5px 25px #7653ff55;
+}
+.brand span{color:#a88aff}
+.back{
+ text-decoration:none;color:#a6a7b8;
+ font-size:13px;font-weight:600;
+ transition:.2s;
+}
+.back:hover{color:white}
+main{
+ max-width:1150px;
+ margin:auto;
+ padding:55px 25px 75px;
+}
+.hero{text-align:center;margin-bottom:42px}
+.tag{
+ display:inline-flex;align-items:center;gap:9px;
+ padding:9px 15px;border-radius:50px;
+ border:1px solid #9365ff44;
+ background:#9365ff12;
+ color:#bda6ff;
+ font-size:10px;font-weight:800;
+ letter-spacing:2px;
+}
+.dot{
+ width:7px;height:7px;border-radius:50%;
+ background:#a78bfa;
+ box-shadow:0 0 12px #a78bfa;
+}
+h1{
+ font-size:clamp(36px,6vw,61px);
+ font-weight:900;letter-spacing:-2.8px;
+ line-height:1.15;margin:23px 0 15px;
+}
+.gradient{
+ background:linear-gradient(100deg,#b59aff,#7a9aff);
+ -webkit-background-clip:text;
+ background-clip:text;color:transparent;
+}
+.hero p{
+ color:var(--muted);font-size:14px;
+ line-height:1.8;max-width:520px;margin:auto;
+}
+.layout{
+ display:grid;
+ grid-template-columns:.85fr 1.15fr;
+ gap:25px;align-items:stretch;
+}
+.info{
+ background:linear-gradient(145deg,#17162b,#101321);
+ border:1px solid var(--border);
+ border-radius:23px;padding:35px;
+ position:relative;overflow:hidden;
+}
+.info:after{
+ content:"";
+ position:absolute;width:200px;height:200px;
+ background:#8058ff1b;filter:blur(65px);
+ right:-100px;bottom:-100px;
+}
+.info h2{font-size:26px;line-height:1.4;margin:24px 0 13px}
+.info>p{font-size:13px;color:var(--muted);line-height:1.9}
+.info-icon{
+ width:57px;height:57px;
+ display:grid;place-items:center;
+ background:#956dff19;
+ border:1px solid #956dff35;
+ border-radius:17px;font-size:27px;
+}
+.benefits{margin-top:35px;display:grid;gap:23px}
+.benefit{display:flex;gap:13px;align-items:center}
+.benefit-icon{
+ width:38px;height:38px;
+ flex-shrink:0;display:grid;place-items:center;
+ border-radius:11px;background:#ffffff09;
+ color:#b79dff;font-size:16px;
+}
+.benefit strong{font-size:12px;display:block;margin-bottom:5px}
+.benefit small{color:var(--muted);font-size:11px}
+.form-card{
+ background:linear-gradient(145deg,#191a29,#11131f);
+ border:1px solid var(--border);
+ border-radius:23px;padding:35px;
+ box-shadow:0 25px 80px #0004;
+}
+.form-head{
+ display:flex;justify-content:space-between;
+ align-items:center;margin-bottom:30px;
+}
+.form-head h2{font-size:21px}
+.secure{
+ color:#a0a1b5;font-size:10px;
+ display:flex;align-items:center;gap:6px;
+}
+.field{margin-bottom:23px}
+.field label{
+ display:block;font-size:11px;
+ font-weight:700;letter-spacing:.7px;
+ margin-bottom:11px;color:#d7d6e5;
+}
+.input{
+ width:100%;height:49px;
+ background:#0d0f19;
+ border:1px solid var(--border);
+ border-radius:11px;padding:0 15px;
+ color:white;font:inherit;font-size:12px;
+ outline:none;transition:.25s;
+}
+.input:focus,.review:focus{
+ border-color:#956dff;
+ box-shadow:0 0 0 3px #956dff17;
+}
+.review{
+ width:100%;min-height:125px;
+ background:#0d0f19;
+ border:1px solid var(--border);
+ border-radius:11px;padding:15px;
+ color:white;font:inherit;font-size:12px;
+ line-height:1.7;resize:vertical;outline:none;
+}
+.rating-box{
+ background:#0d0f19;
+ border:1px solid var(--border);
+ border-radius:13px;padding:20px;
+ text-align:center;
+}
+.stars{
+ display:flex;flex-direction:row-reverse;
+ justify-content:center;gap:8px;
+}
+.stars input{display:none}
+.stars label{
+ font-size:36px;cursor:pointer;
+ color:#363849;transition:.2s;
+}
+.stars label:hover,
+.stars label:hover~label,
+.stars input:checked~label{
+ color:#ffc65c;
+ text-shadow:0 0 20px #ffc65c44;
+}
+.stars label:hover{transform:scale(1.13)}
+.rating-text{
+ color:#a9a9ba;font-size:11px;
+ margin-top:10px;
+}
+.submit{
+ width:100%;height:54px;
+ border:0;border-radius:12px;
+ background:linear-gradient(100deg,#8656ed,#506cf4);
+ color:white;font-weight:800;
+ font-size:12px;letter-spacing:1px;
+ cursor:pointer;transition:.25s;
+ box-shadow:0 8px 25px #7258ed35;
+}
+.submit:hover{
+ transform:translateY(-2px);
+ box-shadow:0 12px 30px #7258ed55;
+ filter:brightness(1.1);
+}
+.submit:disabled{opacity:.5;cursor:not-allowed}
+#status{
+ font-size:12px;text-align:center;
+ margin-top:15px;line-height:1.6;
+}
+.footer{
+ text-align:center;color:#666a80;
+ font-size:10px;padding:25px;
+ border-top:1px solid #ffffff0a;
+}
+.success{
+ display:none;text-align:center;padding:45px 10px;
+}
+.success-icon{
+ width:75px;height:75px;
+ display:grid;place-items:center;
+ margin:0 auto 22px;border-radius:50%;
+ background:#38cf8a19;color:#54e6a0;
+ border:1px solid #38cf8a55;font-size:35px;
+}
+.success h2{font-size:25px;margin-bottom:12px}
+.success p{font-size:13px;color:var(--muted);line-height:1.8}
+@media(max-width:800px){
+ .layout{grid-template-columns:1fr}
+ .info{padding:27px}
+ .benefits{grid-template-columns:1fr 1fr}
+ main{padding-top:35px}
+}
+@media(max-width:480px){
+ .nav{padding:20px}
+ main{padding:35px 15px 50px}
+ h1{letter-spacing:-1.7px}
+ .form-card{padding:24px 18px}
+ .info{padding:25px 21px}
+ .benefits{grid-template-columns:1fr}
+ .secure{font-size:9px}
+}
+</style>
+</head>
+
+<body>
+<div class="page">
+
+<nav class="nav">
+ <div class="brand">
+  <div class="brand-icon">🎮</div>
+  GAME<span>FORGE</span>
+ </div>
+ <a href="index.html" class="back">← Back to Home</a>
+</nav>
+
+<main>
+
+<section class="hero">
+ <div class="tag"><span class="dot"></span> PLAYER FEEDBACK</div>
+ <h1>Your Voice.<br><span class="gradient">Our Next Level.</span></h1>
+ <p>
+ Your gaming experience matters to us.
+ Share your thoughts, rate your experience
+ and help us make GameForge even better.
+ </p>
+</section>
+
+<section class="layout">
+
+<aside class="info">
+ <div class="info-icon">✦</div>
+ <h2>Every opinion<br>makes us better.</h2>
+ <p>
+ Whether it's something you loved or something
+ we could improve, we'd genuinely love to hear
+ your thoughts.
+ </p>
+
+ <div class="benefits">
+  <div class="benefit">
+   <div class="benefit-icon">✧</div>
+   <div>
+    <strong>Your voice matters</strong>
+    <small>Every review helps us improve.</small>
+   </div>
+  </div>
+  <div class="benefit">
+   <div class="benefit-icon">⚡</div>
+   <div>
+    <strong>Better gaming experience</strong>
+    <small>Help shape our next update.</small>
+   </div>
+  </div>
+  <div class="benefit">
+   <div class="benefit-icon">♡</div>
+   <div>
+    <strong>Built for the community</strong>
+    <small>Made better, together.</small>
+   </div>
+  </div>
+ </div>
+</aside>
+
+<section class="form-card">
+
+<div id="form-content">
+ <div class="form-head">
+  <h2>Share Feedback</h2>
+  <span class="secure">✦ YOUR REVIEW</span>
+ </div>
+
+ <form id="gf-feedback-form" novalidate>
+
+  <div class="field">
+   <label for="gf-name">YOUR NAME <span style="color:#777">(OPTIONAL)</span></label>
+   <input class="input" id="gf-name" name="user_name"
+    type="text" maxlength="60" placeholder="How should we call you?">
+  </div>
+
+  <div class="field">
+   <label>YOUR RATING</label>
+   <div class="rating-box">
+    <div class="stars" role="radiogroup" aria-label="Rating">
+     <input type="radio" id="star5" name="rating" value="5">
+     <label for="star5" title="5 stars">★</label>
+     <input type="radio" id="star4" name="rating" value="4">
+     <label for="star4" title="4 stars">★</label>
+     <input type="radio" id="star3" name="rating" value="3">
+     <label for="star3" title="3 stars">★</label>
+     <input type="radio" id="star2" name="rating" value="2">
+     <label for="star2" title="2 stars">★</label>
+     <input type="radio" id="star1" name="rating" value="1">
+     <label for="star1" title="1 star">★</label>
+    </div>
+    <div class="rating-text" id="rating-text">
+     Select a rating to get started
+    </div>
+   </div>
+  </div>
+
+  <div class="field">
+   <label for="gf-review">YOUR EXPERIENCE</label>
+   <textarea class="review" id="gf-review"
+    name="review" minlength="5" maxlength="1500"
+    placeholder="Tell us what you liked, what stood out, or what we can improve..."
+    required></textarea>
+  </div>
+
+  <button class="submit" id="gf-submit" type="submit">
+   SUBMIT YOUR FEEDBACK &nbsp; ↗
+  </button>
+  <p id="status" role="status" aria-live="polite"></p>
+
+ </form>
+</div>
+
+<div class="success" id="success">
+ <div class="success-icon">✓</div>
+ <h2>Thank You!</h2>
+ <p>Your feedback means a lot to us.<br>
+ You're helping GameForge reach its next level.</p>
+</div>
+
+</section>
+</section>
+</main>
+
+<footer class="footer">
+ © 2026 GAMEFORGE. BUILT FOR GAMERS, BY GAMERS.
+</footer>
+</div>
+
+<script>
+const form=document.getElementById("gf-feedback-form");
+const ratingText=document.getElementById("rating-text");
+const status=document.getElementById("status");
+
+const messages={
+ 1:"We're sorry it wasn't great.",
+ 2:"Thanks! We can do better.",
+ 3:"Thanks for your honest feedback!",
+ 4:"Awesome! Glad you enjoyed it.",
+ 5:"Amazing! You're a legend!"
+};
+
+form.querySelectorAll('[name="rating"]').forEach(input=>{
+ input.addEventListener("change",()=>{
+  ratingText.textContent=messages[input.value];
+  status.textContent="";
+ });
+});
+
+form.addEventListener("submit",e=>{
+ e.preventDefault();
+
+ const rating=form.querySelector('[name="rating"]:checked');
+ const review=document.getElementById("gf-review").value.trim();
+ const name=document.getElementById("gf-name").value.trim();
+
+ if(!rating){
+  status.style.color="#ffc65c";
+  status.textContent="Please select your rating first.";
+  return;
+ }
+
+ if(review.length<5){
+  status.style.color="#ff8585";
+  status.textContent="Please write at least 5 characters.";
+  return;
+ }
+
+ // Frontend demonstration only.
+ // Connect Supabase here to save real reviews.
+
+ document.getElementById("form-content").style.display="none";
+ document.getElementById("success").style.display="block";
+});
+</script>
+</body>
+</html>

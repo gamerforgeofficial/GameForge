@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Apex Drift | GameForge</title>
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:#08090d;color:#f7f8fa;font-family:Arial,Helvetica,sans-serif;overflow:hidden;user-select:none;-webkit-user-select:none}
+#wrap{position:fixed;inset:0;display:grid;place-items:center}
+#game{width:min(100vw,calc(100vh*16/9));aspect-ratio:16/9;height:auto;display:block;background:#000;touch-action:none}
+#ui{position:fixed;inset:0;display:grid;place-items:center;pointer-events:none;z-index:20}
+#menu{display:none;pointer-events:auto;max-width:90vw;padding:26px 30px;text-align:center;background:rgba(8,9,13,.9);border:1px solid rgba(180,255,56,.45);border-radius:16px;box-shadow:0 20px 80px rgba(0,0,0,.6)}
+#mt{margin:0 0 8px;font-size:clamp(26px,5vw,40px);letter-spacing:2px}
+#mt span{color:#b4ff38}
+#mp{margin:0 0 16px;color:#aeb5c2;font-size:13px;line-height:1.7}
+#mb{font:inherit;font-weight:900;letter-spacing:1px;border:0;border-radius:8px;padding:13px 28px;background:#b4ff38;color:#10130b;cursor:pointer}
+#touch{position:fixed;left:0;right:0;bottom:0;display:flex;justify-content:space-between;align-items:flex-end;padding:0 max(12px,env(safe-area-inset-left)) max(10px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-right));pointer-events:none;z-index:10}
+#touch div{display:flex;gap:10px;pointer-events:auto}
+#touch button{width:clamp(50px,12vmin,72px);height:clamp(50px,12vmin,72px);border:0;border-radius:50%;background:rgba(255,255,255,.2);color:#fff;font:bold clamp(10px,2.4vmin,13px) Arial;touch-action:none;-webkit-touch-callout:none;user-select:none}
+#touch button:hover{background:rgba(180,255,56,.35)}
+#touch button:active{background:rgba(180,255,56,.55)}
+#tools{position:fixed;top:max(8px,env(safe-area-inset-top));right:max(8px,env(safe-area-inset-right));display:flex;gap:6px;z-index:15}
+#tools button{width:38px;height:38px;border:0;border-radius:8px;background:rgba(0,0,0,.55);color:#fff;font:bold 15px Arial;cursor:pointer}
+#tools button:hover{background:rgba(180,255,56,.35)}
+#rot{display:none;position:fixed;inset:0;z-index:50;background:#08090d;color:#fff;place-items:center;text-align:center;font-size:18px;line-height:1.6;padding:24px}
+#rot b{display:block;font-size:44px;margin-bottom:10px}
+@media (pointer:coarse) and (orientation:portrait){#rot{display:grid}}
+@media (max-height:500px){#menu{padding:14px 18px}#mt{font-size:24px;margin-bottom:4px}#mp{margin-bottom:10px}}
+</style>
+</head>
+<body>
+<div id="wrap"><canvas id="game" width="960" height="540"></canvas></div>
+<div id="tools"><button id="fs" title="Fullscreen">⛶</button><button id="pz" title="Pause (P)">❚❚</button><button id="rs" title="Restart (R)">↻</button><button id="mu" title="Mute (M)">♪</button></div>
+<div id="rot"><div><b>↻</b>Phone ko sideways (landscape) karo<br>game isi mode mein khelo</div></div>
+<div id="ui"><div id="menu"><h1 id="mt"></h1><p id="mp"></p><button id="mb"></button></div></div>
+<div id="touch">
+  <div><button data-k="left">◀</button><button data-k="right">▶</button></div>
+  <div><button data-k="drift">DRIFT</button><button data-k="nitro">NITRO</button><button data-k="down">BRK</button><button data-k="up">GAS</button></div>
+</div>
+
+<script>
+const $ = id => document.getElementById(id);
+const cv = $('game'), ctx = cv.getContext('2d'), menu = $('menu'), mt = $('mt'), mp = $('mp'), mb = $('mb');
+const W = 960, H = 540, W2 = W / 2, HZ = H * .42;
+const SEG = 200, ROAD = 2000, CAM_H = 1000, DRAW = 200, CAMD = 1 / Math.tan(50 * Math.PI / 180);
+const LAPS = 3, MAX = 12000, CARW = 500;
+const COLS = ['#ff7a00', '#2f6bff', '#ffd400', '#c040ff', '#00e0c6'];
+
+/* Track: [length, curve, height change] – total height change is 0 so the loop closes */
+const PIECES = [[60,0,0],[50,2.6,0],[40,0,0],[50,-3,0],[30,0,0],[60,0,300],[50,1.8,0],[40,-4,0],
+                [60,0,-150],[40,0,0],[50,3.4,0],[40,0,-150],[50,-3.6,0],[40,0,0],[40,2,0],[30,0,0]];
+const segs = [];
+let yy = 0;
+for (const [l, c, dy] of PIECES) {
+  const m = l * 2;
+  for (let i = 0; i < m; i++) { segs.push({ c, y: yy }); yy += dy / m; }
+}
+const N = segs.length, TL = N * SEG;
+const idxOf = d => ((Math.floor(d / SEG) % N) + N) % N;
+const wd = v => ((v + TL / 2) % TL + TL) % TL - TL / 2;
+const fmt = t => isFinite(t) ? Math.floor(t / 60) + ':' + (t % 60).toFixed(2).padStart(5, '0') : '--';
+
+const P = { d: 0, x: 0, v: 0, nit: 100, lean: 0, lap: 1, best: Infinity, pos: 1, drift: false, fin: 0 };
+let state = 'menu', AI = [], raceT = 0, lapT = 0, cd = 3, goT = 0, shake = 0, muted = false;
+const K = {}, T = {};
+let ac = null, eng = null, eg = null, last = performance.now();
+
+const inp = () => ({
+  up: K.ArrowUp || K.KeyW || T.up,
+  down: K.ArrowDown || K.KeyS || T.down,
+  left: K.ArrowLeft || K.KeyA || T.left,
+  right: K.ArrowRight || K.KeyD || T.right,
+  drift: K.Space || T.drift,
+  nitro: K.ShiftLeft || K.ShiftRight || K.KeyN || T.nitro
+});
+
+function showMenu(t, p, b, fn) { mt.innerHTML = t; mp.innerHTML = p; mb.textContent = b; mb.onclick = fn; menu.style.display = 'block'; }
+function hideMenu() { menu.style.display = 'none'; }
+
+function reset() {
+  Object.assign(P, { d: 0, x: 0, v: 0, nit: 100, lean: 0, lap: 1, best: Infinity, pos: 1, drift: false, fin: 0 });
+  AI = COLS.map((col, i) => ({ col, d: (i + 1) * 220, base: MAX * (.82 + Math.random() * .13), x: (i % 3 - 1) * .5, tx: 0, tt: 0, cool: 0 }));
+  raceT = 0; lapT = 0; cd = 3; goT = 0; shake = 0; state = 'count';
+  hideMenu();
+}
+function begin() { audioInit(); reset(); }
+function pause() { if (state !== 'race') return; state = 'pause'; showMenu('PAUSED', 'P ya button se resume karo.', 'RESUME', resume); }
+function resume() { state = 'race'; hideMenu(); }
+
+/* ---------- Audio (engine tone + crash noise) ---------- */
+function audioInit() {
+  if (ac) return;
+  const AC = window.AudioContext || window.webkitAudioContext;
+  if (!AC) return;
+  ac = new AC();
+  eng = ac.createOscillator(); eng.type = 'sawtooth'; eng.frequency.value = 60;
+  const f = ac.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = 700;
+  eg = ac.createGain(); eg.gain.value = 0;
+  eng.connect(f); f.connect(eg); eg.connect(ac.destination); eng.start();
+}
+function audioTick() {
+  if (!ac) return;
+  const t = ac.currentTime, sp = P.v / MAX;
+  eng.frequency.setTargetAtTime(55 + sp * 150, t, .08);
+  eg.gain.setTargetAtTime((muted || state !== 'race') ? 0 : .03 + sp * .04, t, .1);
+}
+function crash() {
+  if (!ac || muted) return;
+  const n = Math.floor(ac.sampleRate * .3), buf = ac.createBuffer(1, n, ac.sampleRate), d = buf.getChannelData(0);
+  for (let i = 0; i < n; i++) d[i] = (Math.random() * 2 - 1) * (1 - i / n);
+  const s = ac.createBufferSource(), g = ac.createGain();
+  s.buffer = buf; g.gain.value = .5; s.connect(g); g.connect(ac.destination); s.start();
+}
+
+/* ---------- Simulation ---------- */
+function step(dt) {
+  const I = inp(), sp = P.v / MAX, off = Math.abs(P.x) > 1, c = segs[idxOf(P.d)].c;
+  const nit = I.nitro && I.up && P.nit > 0;
+  const cap = (nit ? MAX * 1.35 : MAX) * (off ? .5 : 1);
+  const drift = I.drift && sp > .25;
+  P.drift = drift;
+
+  if (I.up) P.v += (nit ? 9000 : 6000) * dt;
+  if (I.down) P.v -= 14000 * dt;
+  if (!I.up && !I.down) P.v -= 1200 * dt;
+  if (off) P.v -= 2500 * dt;
+  if (P.v > cap) P.v = Math.max(cap, P.v - 5000 * dt);
+  P.v = Math.max(0, Math.min(P.v, MAX * 1.35));
+
+  P.nit = nit ? Math.max(0, P.nit - 35 * dt) : Math.min(100, P.nit + (drift ? 12 : 4) * dt);
+
+  const dir = (I.right ? 1 : 0) - (I.left ? 1 : 0);
+  P.x += dir * (drift ? 2.6 : 2.2) * (.35 + .65 * Math.min(1, sp * 2)) * dt;
+  P.x -= c * sp * (drift ? 1 : .5) * dt;          /* centrifugal push */
+  P.x = Math.max(-2.2, Math.min(2.2, P.x));
+  P.lean += (dir * (drift ? .16 : .11) - P.lean) * Math.min(1, dt * 8);
+
+  P.d += P.v * dt;
+  raceT += dt;
+
+  const ln = Math.floor(P.d / TL) + 1;
+  if (ln > P.lap) { const lt = raceT - lapT; lapT = raceT; P.best = Math.min(P.best, lt); P.lap = ln; }
+
+  for (const a of AI) {
+    a.d += a.base * (1 - .04 * Math.abs(segs[idxOf(a.d)].c)) * dt;
+    a.tt -= dt;
+    if (a.tt <= 0) { a.tx = (Math.random() * 2 - 1) * 1.1; a.tt = 1.2 + Math.random() * 2; }
+    a.x += (a.tx - a.x) * Math.min(1, dt * 1.5);
+    a.cool = Math.max(0, a.cool - dt);
+    if (!a.cool && Math.abs(wd(a.d - P.d)) < 160 && Math.abs(a.x - P.x) < .45) {
+      a.cool = 1; P.v *= .6; P.x += P.x > a.x ? .3 : -.3; shake = .5; crash();
+    }
+  }
+  P.pos = 1 + AI.filter(a => a.d > P.d).length;
+
+  if (P.lap > LAPS) {
+    state = 'done'; P.fin = raceT;
+    showMenu('FINISH!', `Position: <b>P${P.pos}</b><br>Total: ${fmt(P.fin)}<br>Best lap: ${fmt(P.best)}`, 'RACE AGAIN', begin);
+  }
+}
+
+/* ---------- Rendering ---------- */
+function quad(x1, y1, w1, x2, y2, w2, col) {
+  ctx.fillStyle = col; ctx.beginPath();
+  ctx.moveTo(x1 - w1, y1); ctx.lineTo(x2 - w2, y2); ctx.lineTo(x2 + w2, y2); ctx.lineTo(x1 + w1, y1);
+  ctx.closePath(); ctx.fill();
+}
+function car(x, y, w, col, lean, lit) {
+  const h = w * .42;
+  ctx.save(); ctx.translate(x, y); ctx.rotate(lean);
+  ctx.fillStyle = 'rgba(0,0,0,.45)'; ctx.beginPath(); ctx.ellipse(0, 0, w * .6, w * .07, 0, 0, Math.PI * 2); ctx.fill();
+  ctx.fillStyle = '#0a0a0a'; ctx.fillRect(-w * .56, -h * .3, w * .18, h * .3); ctx.fillRect(w * .38, -h * .3, w * .18, h * .3);
+  ctx.fillStyle = col; ctx.beginPath();
+  ctx.moveTo(-w * .5, -h * .25); ctx.lineTo(-w * .44, -h * .75); ctx.lineTo(w * .44, -h * .75); ctx.lineTo(w * .5, -h * .25);
+  ctx.closePath(); ctx.fill();
+  ctx.fillStyle = '#0b1220'; ctx.beginPath();
+  ctx.moveTo(-w * .3, -h * .75); ctx.lineTo(-w * .22, -h * 1.02); ctx.lineTo(w * .22, -h * 1.02); ctx.lineTo(w * .3, -h * .75);
+  ctx.closePath(); ctx.fill();
+  ctx.fillStyle = lit ? '#ff1f1f' : '#a11414';
+  ctx.fillRect(-w * .46, -h * .5, w * .16, h * .12); ctx.fillRect(w * .3, -h * .5, w * .16, h * .12);
+  ctx.restore();
+}
+
+function render() {
+  const I = inp(), bi = idxOf(P.d), bp = (P.d % SEG) / SEG, b = segs[bi];
+  const by = b.y + (segs[(bi + 1) % N].y - b.y) * bp, sh = shake * 30;
+  const camX = P.x * ROAD + (Math.random() - .5) * sh;
+  const camY = by + CAM_H + (Math.random() - .5) * sh * .5;
+
+  /* sky and distant hills */
+  const g = ctx.createLinearGradient(0, 0, 0, HZ);
+  g.addColorStop(0, '#17275a'); g.addColorStop(1, '#f0a06a');
+  ctx.fillStyle = g; ctx.fillRect(0, 0, W, HZ + 2);
+  ctx.fillStyle = '#2a2040'; ctx.beginPath(); ctx.moveTo(0, HZ + 2);
+  const o = P.d * 4e-5 + P.x * .05;
+  for (let sx = 0; sx <= W; sx += 12) ctx.lineTo(sx, HZ - 20 - 26 * Math.sin(sx * .01 + o) - 14 * Math.sin(sx * .027 - o * 2));
+  ctx.lineTo(W, HZ + 2); ctx.fill();
+
+  /* accumulate road centre offsets for the curve */
+  const cx = new Float64Array(DRAW + 2);
+  let x = 0, dx = -b.c * bp;
+  for (let n = 0; n < DRAW + 2; n++) { cx[n] = x; x += dx; dx += segs[(bi + n) % N].c; }
+
+  /* road, far to near (painter's order) */
+  for (let n = DRAW - 1; n >= 0; n--) {
+    const k = (bi + n) % N, z1 = Math.max((n - bp) * SEG, 1), z2 = (n + 1 - bp) * SEG;
+    const s1 = CAMD / z1, s2 = CAMD / z2;
+    const x1 = W2 + s1 * (cx[n] - camX) * W2, y1 = HZ - s1 * (segs[k].y - camY) * W2, w1 = s1 * ROAD * W2;
+    const x2 = W2 + s2 * (cx[n + 1] - camX) * W2, y2 = HZ - s2 * (segs[(k + 1) % N].y - camY) * W2, w2 = s2 * ROAD * W2;
+    const band = Math.floor(k / 3) % 2;
+    quad(x1, y1, w1 * 3, x2, y2, w2 * 3, band ? '#119e1c' : '#0c8a18');
+    quad(x1, y1, w1 * 1.12, x2, y2, w2 * 1.12, k % 4 < 2 ? '#f0f0f0' : '#d7262e');
+    quad(x1, y1, w1, x2, y2, w2, k < 2 ? '#e6e6e6' : band ? '#6a6a6e' : '#5f5f64');
+    if (k > 1 && k % 6 < 3) quad(x1, y1, w1 * .03, x2, y2, w2 * .03, '#f5f5f5');
+    if (k % 10 === 0 && n > 2) {
+      for (const sd of [-1, 1]) {
+        const px = W2 + s1 * (cx[n] + sd * ROAD * 1.25 - camX) * W2, pw = s1 * 60 * W2, ph = s1 * 420 * W2;
+        ctx.fillStyle = '#e9e9e9'; ctx.fillRect(px - pw / 2, y1 - ph, pw, ph);
+      }
+    }
+  }
+
+  /* AI cars */
+  const cars = [];
+  for (const a of AI) {
+    const r = wd(a.d - P.d);
+    if (r < SEG * .5 || r > DRAW * SEG - SEG) continue;
+    const ns = Math.floor(r / SEG + bp), s = CAMD / r, gy = segs[(bi + ns) % N].y;
+    cars.push({ z: r, x: W2 + s * (cx[ns] + a.x * ROAD - camX) * W2, y: HZ - s * (gy - camY) * W2, w: s * CARW * W2, col: a.col });
+  }
+  cars.sort((p, q) => q.z - p.z);
+  for (const cr of cars) if (cr.w > 6) car(cr.x, cr.y, cr.w, cr.col, 0, false);
+
+  /* player car */
+  car(W2, H - 10, Math.min(W * .27, 270), '#b4ff38', P.lean * .6, I.down || P.drift);
+
+  if (state === 'menu') return;
+
+  /* HUD */
+  ctx.textBaseline = 'top'; ctx.fillStyle = '#fff';
+  ctx.textAlign = 'left'; ctx.font = 'bold 30px Arial';
+  ctx.fillText(Math.round(P.v / MAX * 320) + ' km/h', 16, 12);
+  ctx.font = 'bold 12px Arial'; ctx.fillStyle = '#aeb5c2'; ctx.fillText('NITRO', 16, 52);
+  ctx.fillStyle = 'rgba(0,0,0,.5)'; ctx.fillRect(16, 68, 190, 12);
+  ctx.fillStyle = P.nit > 20 ? '#00e5ff' : '#ff4d4d'; ctx.fillRect(16, 68, 1.9 * P.nit, 12);
+  ctx.textAlign = 'right'; ctx.fillStyle = '#fff'; ctx.font = 'bold 20px Arial';
+  ctx.fillText('LAP ' + Math.min(P.lap, LAPS) + '/' + LAPS, W - 16, 56);
+  ctx.font = 'bold 26px Arial'; ctx.fillText(fmt(raceT), W - 16, 82);
+  ctx.font = '13px Arial'; ctx.fillStyle = '#aeb5c2'; ctx.fillText('BEST ' + fmt(P.best), W - 16, 110);
+  ctx.textAlign = 'center'; ctx.fillStyle = '#fff'; ctx.font = 'bold 22px Arial';
+  ctx.fillText('P' + P.pos + ' / ' + (AI.length + 1), W / 2, 12);
+  if (P.drift) { ctx.fillStyle = '#b4ff38'; ctx.font = 'bold 18px Arial'; ctx.fillText('DRIFT', W / 2, 42); }
+  if (Math.abs(P.x) > 1 && state === 'race') { ctx.fillStyle = '#ff6b6b'; ctx.font = 'bold 16px Arial'; ctx.fillText('OFF ROAD', W / 2, 68); }
+
+  if (state === 'count' || goT > 0) {
+    ctx.textBaseline = 'middle'; ctx.fillStyle = '#fff'; ctx.font = 'bold 120px Arial';
+    ctx.fillText(state === 'count' ? Math.ceil(cd) : 'GO!', W / 2, H * .4);
+  }
+}
+
+function loop(now) {
+  const dt = Math.min(.05, (now - last) / 1000); last = now;
+  if (state === 'count') { cd -= dt; if (cd <= 0) { state = 'race'; goT = .8; } }
+  else if (state === 'race') step(dt);
+  if (goT > 0) goT -= dt;
+  if (shake > 0) shake = Math.max(0, shake - dt * 2);
+  audioTick();
+  render();
+  requestAnimationFrame(loop);
+}
+
+/* ---------- Input ---------- */
+addEventListener('keydown', e => {
+  K[e.code] = true;
+  if (e.code === 'Space' || e.code.startsWith('Arrow')) e.preventDefault();
+  if (e.repeat) return;
+  if (e.code === 'KeyP' || e.code === 'Escape') { if (state === 'race') pause(); else if (state === 'pause') resume(); }
+  if (e.code === 'KeyR') begin();
+  if (e.code === 'KeyM') $('mu').click();
+});
+addEventListener('keyup', e => { K[e.code] = false; });
+addEventListener('blur', () => { for (const k in K) K[k] = false; });
+
+document.querySelectorAll('[data-k]').forEach(b => {
+  const k = b.dataset.k;
+  const on = e => { e.preventDefault(); T[k] = true; }, off = () => { T[k] = false; };
+  b.addEventListener('pointerdown', on);
+  ['pointerup', 'pointerleave', 'pointercancel'].forEach(ev => b.addEventListener(ev, off));
+});
+
+/* ---------- Buttons (mouse on desktop, taps on phone) ---------- */
+const bind = (id, fn) => $(id).addEventListener('click', () => { fn(); $(id).blur(); });
+const el = document.documentElement;
+bind('pz', () => { if (state === 'race') pause(); else if (state === 'pause') resume(); });
+bind('rs', begin);
+bind('mu', () => { muted = !muted; $('mu').textContent = muted ? '✕' : '♪'; });
+if (!(el.requestFullscreen || el.webkitRequestFullscreen)) $('fs').style.display = 'none';
+bind('fs', () => {
+  if (document.fullscreenElement || document.webkitFullscreenElement) {
+    (document.exitFullscreen || document.webkitExitFullscreen).call(document);
+    return;
+  }
+  const r = (el.requestFullscreen || el.webkitRequestFullscreen).call(el);
+  if (r && r.catch) r.catch(() => {});
+  if (screen.orientation && screen.orientation.lock) screen.orientation.lock('landscape').catch(() => {});
+});
+document.addEventListener('visibilitychange', () => { if (document.hidden && state === 'race') pause(); });
+addEventListener('blur', () => { if (state === 'race') pause(); });
+
+/* ---------- Start ---------- */
+showMenu(
+  'APEX <span>DRIFT</span>',
+  (matchMedia('(pointer:coarse)').matches
+    ? 'Neeche ke buttons se khelo: ◀ ▶ steer, GAS, BRK, DRIFT, NITRO<br>'
+    : 'Arrows / WASD: steer &amp; gas · S: brake · Space: drift · Shift: nitro · P: pause · R: restart · M: mute<br>') +
+  '3 laps · 5 AI racers · drift karke nitro bharo!',
+  'START RACE', begin
+);
+requestAnimationFrame(loop);
+</script>
+</body>
+</html>
