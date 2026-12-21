@@ -1,0 +1,1212 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>NEON RACING — Ultimate Racing Hub</title>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;500;600;700;800;900&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+<style>
+
+/* =========================
+   GLOBAL
+========================= */
+
+:root {
+  --bg: #08090d;
+  --card: #11131a;
+  --red: #ff3045;
+  --white: #ffffff;
+  --muted: #858995;
+  --border: rgba(255,255,255,.09);
+}
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  background: var(--bg);
+  color: var(--white);
+  font-family: 'Inter', sans-serif;
+  overflow-x: hidden;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+button, input, select {
+  font: inherit;
+}
+
+/* BACKGROUND */
+
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  background-image:
+    linear-gradient(rgba(255,255,255,.018) 1px, transparent 1px),
+    linear-gradient(90deg,rgba(255,255,255,.018) 1px,transparent 1px);
+  background-size: 45px 45px;
+  pointer-events: none;
+  z-index: -1;
+}
+
+/* =========================
+   NAVBAR
+========================= */
+
+.navbar {
+  height: 78px;
+  padding: 0 7%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border-bottom: 1px solid var(--border);
+  background: rgba(8,9,13,.94);
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  backdrop-filter: blur(15px);
+}
+
+.logo {
+  font-family: Orbitron;
+  font-weight: 900;
+  font-size: 20px;
+  letter-spacing: -1px;
+}
+
+.logo span {
+  color: var(--red);
+}
+
+.nav-links {
+  display: flex;
+  gap: 32px;
+  list-style: none;
+}
+
+.nav-links a {
+  font-size: 12px;
+  color: #aaa;
+  transition: .3s;
+}
+
+.nav-links a:hover {
+  color: var(--red);
+}
+
+.nav-btn {
+  background: var(--red);
+  padding: 12px 18px;
+  font-size: 10px;
+  font-weight: 800;
+  font-family: Orbitron;
+  transition: .3s;
+}
+
+.nav-btn:hover {
+  background: white;
+  color: black;
+}
+
+/* =========================
+   HERO
+========================= */
+
+.hero {
+  min-height: 640px;
+  padding: 80px 7%;
+  display: grid;
+  grid-template-columns: 1fr 1.1fr;
+  align-items: center;
+  gap: 40px;
+  position: relative;
+}
+
+.hero-content {
+  position: relative;
+  z-index: 2;
+}
+
+.tagline {
+  color: var(--red);
+  font: 700 10px Orbitron;
+  letter-spacing: 3px;
+}
+
+.hero h1 {
+  font: 900 clamp(48px,7vw,88px)/1.12 Orbitron;
+  letter-spacing: -5px;
+  margin: 25px 0;
+}
+
+.hero h1 span {
+  color: var(--red);
+  text-shadow: 0 0 35px #ff304550;
+}
+
+.hero p {
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 1.9;
+  max-width: 430px;
+}
+
+.hero-actions {
+  display: flex;
+  gap: 14px;
+  margin-top: 32px;
+  flex-wrap: wrap;
+}
+
+.primary-btn {
+  background: var(--red);
+  color: white;
+  padding: 16px 24px;
+  font: 700 11px Orbitron;
+  border: 1px solid var(--red);
+  transition: .3s;
+  display: inline-block;
+  cursor: pointer;
+}
+
+.primary-btn:hover {
+  background: transparent;
+  color: var(--red);
+  transform: translateY(-3px);
+}
+
+.secondary-btn {
+  padding: 16px 24px;
+  border: 1px solid var(--border);
+  font: 700 11px Orbitron;
+  transition: .3s;
+}
+
+.secondary-btn:hover {
+  border-color: var(--red);
+}
+
+.hero-stats {
+  display: flex;
+  gap: 40px;
+  margin-top: 55px;
+}
+
+.stat {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.stat strong {
+  font: 700 25px Orbitron;
+}
+
+.stat small {
+  color: var(--muted);
+  font-size: 9px;
+  letter-spacing: 2px;
+}
+
+/* HERO IMAGE */
+
+.hero-image {
+  min-height: 440px;
+  position: relative;
+  background:
+    linear-gradient(0deg,#08090d,transparent 70%),
+    linear-gradient(90deg,#08090d20,transparent),
+    url("https://images.unsplash.com/photo-1503376780353-7e6692767b70?auto=format&fit=crop&w=1400&q=90") center/cover;
+  border: 1px solid var(--border);
+  overflow: hidden;
+  animation: heroAppear 1s ease;
+}
+
+@keyframes heroAppear {
+  from {
+    opacity: 0;
+    transform: translateY(25px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.hero-image::after {
+  content: "01 / THE RACING COLLECTION";
+  position: absolute;
+  top: 25px;
+  left: 25px;
+  font: 700 10px Orbitron;
+  letter-spacing: 2px;
+}
+
+.hero-image::before {
+  content: "BUILT FOR SPEED.";
+  position: absolute;
+  bottom: 25px;
+  left: 25px;
+  color: var(--red);
+  font: 800 16px Orbitron;
+}
+
+/* =========================
+   SECTION HEADINGS
+========================= */
+
+.section {
+  padding: 85px 7%;
+}
+
+.section-dark {
+  background: #0d0f14;
+}
+
+.section-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: end;
+  gap: 25px;
+  margin-bottom: 35px;
+}
+
+.section-heading h2 {
+  font: 800 clamp(24px,4vw,36px) Orbitron;
+  margin-top: 13px;
+}
+
+.section-heading p {
+  color: var(--muted);
+  font-size: 12px;
+  margin-top: 12px;
+}
+
+.red {
+  color: var(--red);
+}
+
+/* =========================
+   CATEGORIES
+========================= */
+
+.categories {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.category-btn {
+  background: #171922;
+  border: 1px solid var(--border);
+  color: #aaa;
+  padding: 13px 20px;
+  font-size: 11px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: .25s;
+}
+
+.category-btn:hover,
+.category-btn.active {
+  background: var(--red);
+  border-color: var(--red);
+  color: white;
+  transform: translateY(-2px);
+}
+
+/* =========================
+   SEARCH + SORT
+========================= */
+
+.game-tools {
+  display: flex;
+  gap: 12px;
+}
+
+.search-box {
+  display: flex;
+  align-items: center;
+  background: #151720;
+  border: 1px solid var(--border);
+  padding: 0 15px;
+  height: 46px;
+  gap: 10px;
+}
+
+.search-box span {
+  font-size: 22px;
+  color: var(--red);
+}
+
+.search-box input {
+  background: transparent;
+  border: none;
+  outline: none;
+  color: white;
+  width: 170px;
+  font-size: 12px;
+}
+
+.search-box input::placeholder {
+  color: #777;
+}
+
+.sort-select {
+  height: 46px;
+  padding: 0 13px;
+  background: #151720;
+  border: 1px solid var(--border);
+  color: white;
+  outline: none;
+  font-size: 11px;
+  cursor: pointer;
+}
+
+/* =========================
+   GAME CARDS
+========================= */
+
+.games-grid {
+  display: grid;
+  grid-template-columns: repeat(3,1fr);
+  gap: 23px;
+}
+
+.game-card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  overflow: hidden;
+  transition: .35s;
+  animation: cardIn .5s ease both;
+}
+
+@keyframes cardIn {
+  from {
+    opacity: 0;
+    transform: translateY(15px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.game-card:hover {
+  transform: translateY(-7px);
+  border-color: #ff304580;
+  box-shadow: 0 15px 45px #ff304515;
+}
+
+.game-image {
+  height: 215px;
+  position: relative;
+  overflow: hidden;
+  background: #191b22;
+}
+
+.game-image img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: .5s;
+}
+
+.game-card:hover .game-image img {
+  transform: scale(1.08);
+}
+
+.game-image::after {
+  content: "";
+  position: absolute;
+  inset: 45% 0 0;
+  background: linear-gradient(transparent,#0008);
+  pointer-events: none;
+}
+
+.status {
+  position: absolute;
+  top: 15px;
+  right: 15px;
+  z-index: 2;
+  padding: 9px 12px;
+  background: var(--red);
+  font: 700 9px Orbitron;
+  letter-spacing: 1px;
+}
+
+.status.soon {
+  background: #171a22;
+  border: 1px solid #ffffff30;
+  color: #bbb;
+}
+
+.game-info {
+  padding: 21px;
+}
+
+.game-category {
+  font: 700 9px Orbitron;
+  letter-spacing: 1.5px;
+  color: var(--red);
+}
+
+.game-info h3 {
+  font: 700 16px Orbitron;
+  margin: 13px 0;
+}
+
+.game-info p {
+  color: var(--muted);
+  font-size: 11px;
+  line-height: 1.8;
+  min-height: 40px;
+}
+
+.game-bottom {
+  margin-top: 20px;
+  padding-top: 16px;
+  border-top: 1px solid var(--border);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+}
+
+.game-bottom small {
+  color: #777;
+  font-size: 9px;
+  letter-spacing: 1px;
+}
+
+.play-btn {
+  background: var(--red);
+  color: white;
+  padding: 11px 14px;
+  font: 700 9px Orbitron;
+  border: none;
+  cursor: pointer;
+  transition: .3s;
+  display: inline-block;
+  text-align: center;
+}
+
+.play-btn:hover {
+  background: white;
+  color: black;
+}
+
+.play-btn.disabled {
+  background: #252832;
+  color: #858995;
+  cursor: not-allowed;
+}
+
+.empty-state {
+  text-align: center;
+  padding: 80px 20px;
+  color: var(--muted);
+}
+
+.empty-state h3 {
+  color: white;
+  font: 700 22px Orbitron;
+  margin-bottom: 15px;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+/* =========================
+   CTA
+========================= */
+
+.cta {
+  text-align: center;
+  padding: 110px 20px;
+  background:
+    radial-gradient(ellipse at center,#351018 0%,#08090d 70%);
+}
+
+.cta h2 {
+  font: 900 clamp(35px,6vw,65px)/1.3 Orbitron;
+  margin: 25px 0 35px;
+}
+
+/* =========================
+   FOOTER
+========================= */
+
+footer {
+  border-top: 1px solid var(--border);
+  padding: 30px 7%;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 20px;
+}
+
+footer p,
+footer small {
+  font-size: 10px;
+  color: var(--muted);
+}
+
+/* =========================
+   MOBILE RESPONSIVE
+========================= */
+
+@media(max-width:950px) {
+
+  .hero {
+    grid-template-columns: 1fr;
+    padding-top: 60px;
+  }
+
+  .hero-image {
+    min-height: 350px;
+  }
+
+  .games-grid {
+    grid-template-columns: repeat(2,1fr);
+  }
+
+  .section-heading {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+}
+
+@media(max-width:600px) {
+
+  .navbar {
+    height: 68px;
+    padding: 0 5%;
+  }
+
+  .logo {
+    font-size: 16px;
+  }
+
+  .nav-links {
+    display: none;
+  }
+
+  .nav-btn {
+    padding: 11px;
+    font-size: 8px;
+  }
+
+  .hero {
+    padding: 60px 6%;
+    gap: 35px;
+  }
+
+  .hero h1 {
+    font-size: clamp(45px,12vw,65px);
+    letter-spacing: -3px;
+  }
+
+  .hero-image {
+    min-height: 260px;
+  }
+
+  .hero-stats {
+    gap: 25px;
+  }
+
+  .hero-stats strong {
+    font-size: 20px;
+  }
+
+  .section {
+    padding: 60px 6%;
+  }
+
+  .categories {
+    gap: 8px;
+  }
+
+  .category-btn {
+    padding: 11px 13px;
+    font-size: 10px;
+  }
+
+  .game-tools {
+    width: 100%;
+    flex-direction: column;
+  }
+
+  .search-box input {
+    width: 100%;
+  }
+
+  .sort-select {
+    width: 100%;
+  }
+
+  .games-grid {
+    grid-template-columns: 1fr;
+    gap: 18px;
+  }
+
+  .game-image {
+    height: 220px;
+  }
+
+  footer {
+    flex-direction: column;
+    text-align: center;
+  }
+
+  .game-window {
+    padding: 15px;
+  }
+}
+
+</style>
+</head>
+
+<body>
+
+<!-- =========================
+     NAVIGATION
+========================= -->
+
+<header class="navbar">
+
+  <a href="#" class="logo">
+    NEON<span>RACING.</span>
+  </a>
+
+  <ul class="nav-links">
+    <li><a href="#home">HOME</a></li>
+    <li><a href="#categories">CATEGORIES</a></li>
+    <li><a href="#games">GAMES</a></li>
+  </ul>
+
+  <a href="#games" class="nav-btn">EXPLORE ↗</a>
+
+</header>
+
+
+<!-- =========================
+     HERO SECTION
+========================= -->
+
+<section class="hero" id="home">
+
+  <div class="hero-content">
+
+    <span class="tagline">
+      ⚡ THE ULTIMATE RACING DESTINATION
+    </span>
+
+    <h1>
+      FEEL THE<br>
+      <span>NEED FOR</span><br>
+      SPEED.
+    </h1>
+
+    <p>
+      Discover your next racing adventure.
+      Explore supercars, street racing, drifting,
+      formula racing and much more.
+      Your next challenge starts here.
+    </p>
+
+    <div class="hero-actions">
+
+      <a href="#games" class="primary-btn">
+        EXPLORE GAMES ↗
+      </a>
+
+      <a href="#categories" class="secondary-btn">
+        CATEGORIES
+      </a>
+
+    </div>
+
+    <div class="hero-stats">
+
+      <div class="stat">
+        <strong id="totalGames">12</strong>
+        <small>GAMES</small>
+      </div>
+
+      <div class="stat">
+        <strong>08</strong>
+        <small>CATEGORIES</small>
+      </div>
+
+      <div class="stat">
+        <strong>∞</strong>
+        <small>ADVENTURES</small>
+      </div>
+
+    </div>
+
+  </div>
+
+  <div class="hero-image"></div>
+
+</section>
+
+
+<!-- =========================
+     CATEGORIES
+========================= -->
+
+<section class="section section-dark" id="categories">
+
+  <div class="section-heading">
+
+    <div>
+      <span class="tagline">FIND YOUR TRACK</span>
+      <h2>RACING CATEGORIES<span class="red">.</span></h2>
+      <p>Choose the racing experience you love.</p>
+    </div>
+
+  </div>
+
+  <div class="categories">
+
+    <button class="category-btn active" data-category="All">
+      ALL GAMES
+    </button>
+
+    <button class="category-btn" data-category="Street">
+      STREET RACING
+    </button>
+
+    <button class="category-btn" data-category="Drift">
+      DRIFTING
+    </button>
+
+    <button class="category-btn" data-category="Formula">
+      FORMULA
+    </button>
+
+    <button class="category-btn" data-category="Rally">
+      RALLY
+    </button>
+
+    <button class="category-btn" data-category="Drag">
+      DRAG RACING
+    </button>
+
+    <button class="category-btn" data-category="Off-Road">
+      OFF-ROAD
+    </button>
+
+    <button class="category-btn" data-category="Supercar">
+      SUPERCARS
+    </button>
+
+    <button class="category-btn" data-category="Multiplayer">
+      MULTIPLAYER
+    </button>
+
+  </div>
+
+</section>
+
+
+<!-- =========================
+     GAMES COLLECTION
+========================= -->
+
+<section class="section" id="games">
+
+  <div class="section-heading">
+
+    <div>
+      <span class="tagline">CHOOSE YOUR EXPERIENCE</span>
+
+      <h2>
+        EXPLORE <span class="red">GAMES.</span>
+      </h2>
+
+      <p>
+        Find your favourite racing game and get ready to race.
+      </p>
+    </div>
+
+    <div class="game-tools">
+
+      <div class="search-box">
+        <span>⌕</span>
+        <input
+          type="search"
+          id="searchInput"
+          placeholder="Search games..."
+          autocomplete="off"
+        >
+      </div>
+
+      <select class="sort-select" id="sortSelect">
+
+        <option value="new">Newest to Oldest</option>
+        <option value="old">Oldest to Newest</option>
+        <option value="az">Name: A to Z</option>
+        <option value="za">Name: Z to A</option>
+
+      </select>
+
+    </div>
+
+  </div>
+
+  <div class="games-grid" id="gamesGrid"></div>
+
+  <div class="empty-state" id="emptyState" hidden>
+
+    <h3>NO GAMES FOUND!</h3>
+    <p>Try another name or category.</p>
+
+  </div>
+
+</section>
+
+
+<!-- =========================
+     CTA
+========================= -->
+
+<section class="cta">
+
+  <span class="tagline">
+    YOUR NEXT ADVENTURE AWAITS
+  </span>
+
+  <h2>
+    READY TO<br>
+    HIT THE ROAD?
+  </h2>
+
+  <a href="#games" class="primary-btn">
+    FIND YOUR GAME ↗
+  </a>
+
+</section>
+
+
+<!-- =========================
+     FOOTER
+========================= -->
+
+<footer>
+
+  <a href="#" class="logo">
+    NEON<span>RACING.</span>
+  </a>
+
+  <p>© 2026 NEON RACING. ALL RIGHTS RESERVED.</p>
+
+  <small>BUILT FOR SPEED ⚡</small>
+
+</footer>
+
+
+<!-- =========================
+     JAVASCRIPT
+========================= -->
+
+<script>
+
+/* =========================
+   GAME DATABASE
+========================= */
+
+const games = [
+
+  {
+    name: "Neon Street Racer",
+    category: "Street",
+    date: "2026-12-22",
+    image: "https://images.unsplash.com/photo-1492144534655-ae79c964c9d7?auto=format&fit=crop&w=900&q=85",
+    description: "Experience high-speed city racing in a neon world.",
+    playable: true,
+    url: "game-forge-racing.html" // Yahan apne game ka URL paste karna
+  },
+
+  {
+    name: "Ultimate Drift",
+    category: "Drift",
+    date: "2026-12-15",
+    image: "https://images.unsplash.com/photo-1503376780353-7e6692767b70?auto=format&fit=crop&w=900&q=85",
+    description: "Master the art of drifting on challenging tracks."
+  },
+
+  {
+    name: "Formula Velocity",
+    category: "Formula",
+    date: "2026-12-10",
+    image: "https://images.unsplash.com/photo-1532906619279-a4b7267faa66?auto=format&fit=crop&w=900&q=85",
+    description: "Experience the excitement of formula racing."
+  },
+
+  {
+    name: "Rally Storm",
+    category: "Rally",
+    date: "2026-12-05",
+    image: "https://images.unsplash.com/photo-1519608487953-e999c86e7455?auto=format&fit=crop&w=900&q=85",
+    description: "Conquer rough roads and extreme rally tracks."
+  },
+
+  {
+    name: "Drag Legends",
+    category: "Drag",
+    date: "2026-11-25",
+    image: "https://images.unsplash.com/photo-1552519507-da3b142c6e3d?auto=format&fit=crop&w=900&q=85",
+    description: "Powerful engines and straight-line competition."
+  },
+
+  {
+    name: "Offroad X",
+    category: "Off-Road",
+    date: "2026-11-15",
+    image: "https://images.unsplash.com/photo-1519641471654-76ce0107ad1b?auto=format&fit=crop&w=900&q=85",
+    description: "Explore challenging off-road environments."
+  },
+
+  {
+    name: "Supercar Legends",
+    category: "Supercar",
+    date: "2026-11-05",
+    image: "https://images.unsplash.com/photo-1503736334956-4c8f8e92946d?auto=format&fit=crop&w=900&q=85",
+    description: "Explore the world of legendary supercars."
+  },
+
+  {
+    name: "Turbo Multiplayer",
+    category: "Multiplayer",
+    date: "2026-10-25",
+    image: "https://images.unsplash.com/photo-1493238792000-8113da705763?auto=format&fit=crop&w=900&q=85",
+    description: "Compete against other racers online."
+  },
+
+  {
+    name: "Midnight Drift",
+    category: "Drift",
+    date: "2026-10-15",
+    image: "https://images.unsplash.com/photo-1544829099-b9a0c07fad1a?auto=format&fit=crop&w=900&q=85",
+    description: "Night-time drifting and exciting tracks."
+  },
+
+  {
+    name: "Desert Rally",
+    category: "Rally",
+    date: "2026-10-05",
+    image: "https://images.unsplash.com/photo-1533473359331-0135ef1b58bf?auto=format&fit=crop&w=900&q=85",
+    description: "Race through spectacular desert landscapes."
+  },
+
+  {
+    name: "GT Racing Pro",
+    category: "Supercar",
+    date: "2026-09-25",
+    image: "https://images.unsplash.com/photo-1614200187524-dc4b892acf16?auto=format&fit=crop&w=900&q=85",
+    description: "Discover a premium GT racing experience."
+  },
+
+  {
+    name: "City Drag Rush",
+    category: "Drag",
+    date: "2026-09-15",
+    image: "https://images.unsplash.com/photo-1489824904134-891ab64532f1?auto=format&fit=crop&w=900&q=85",
+    description: "Get ready for another racing challenge."
+  }
+
+];
+
+
+/* =========================
+   SEARCH AND FILTER
+========================= */
+
+const grid = document.getElementById("gamesGrid");
+const search = document.getElementById("searchInput");
+const sort = document.getElementById("sortSelect");
+const empty = document.getElementById("emptyState");
+
+let activeCategory = "All";
+
+document.getElementById("totalGames").textContent = games.length;
+
+
+function renderGames() {
+
+  const query = search.value.toLowerCase().trim();
+
+  let filtered = games.filter(game => {
+
+    const matchesSearch =
+      game.name.toLowerCase().includes(query) ||
+      game.category.toLowerCase().includes(query) ||
+      game.description.toLowerCase().includes(query);
+
+    const matchesCategory =
+      activeCategory === "All" ||
+      game.category === activeCategory;
+
+    return matchesSearch && matchesCategory;
+
+  });
+
+
+  // SORTING
+
+  if (sort.value === "new") {
+
+    filtered.sort((a,b) =>
+      new Date(b.date) - new Date(a.date)
+    );
+
+  }
+
+  else if (sort.value === "old") {
+
+    filtered.sort((a,b) =>
+      new Date(a.date) - new Date(b.date)
+    );
+
+  }
+
+  else if (sort.value === "az") {
+
+    filtered.sort((a,b) =>
+      a.name.localeCompare(b.name)
+    );
+
+  }
+
+  else if (sort.value === "za") {
+
+    filtered.sort((a,b) =>
+      b.name.localeCompare(a.name)
+    );
+
+  }
+
+
+  // GENERATE CARDS
+
+  grid.innerHTML = filtered.map(game => `
+
+    <article class="game-card">
+
+      <div class="game-image">
+
+        <img
+          src="${game.image}"
+          alt="${game.name}"
+          loading="lazy"
+        >
+
+        <span class="status ${game.playable ? "" : "soon"}">
+
+          ${game.playable ? "PLAY NOW" : "COMING SOON"}
+
+        </span>
+
+      </div>
+
+      <div class="game-info">
+
+        <span class="game-category">
+          ${game.category.toUpperCase()} RACING
+        </span>
+
+        <h3>${game.name}</h3>
+
+        <p>${game.description}</p>
+
+        <div class="game-bottom">
+
+          <small>
+            ${new Date(game.date).toLocaleDateString("en-IN")}
+          </small>
+
+          ${
+            game.playable
+            ?
+            `<a class="play-btn" href="${game.url}" target="_blank" rel="noopener noreferrer">
+              PLAY NOW ↗
+            </a>`
+            :
+            `<button class="play-btn disabled" disabled>
+              COMING SOON
+            </button>`
+          }
+
+        </div>
+
+      </div>
+
+    </article>
+
+  `).join("");
+
+
+  empty.hidden = filtered.length !== 0;
+
+}
+
+
+/* SEARCH */
+
+search.addEventListener("input", renderGames);
+
+
+/* SORT */
+
+sort.addEventListener("change", renderGames);
+
+
+/* CATEGORY FILTER */
+
+document.querySelectorAll(".category-btn").forEach(button => {
+
+  button.addEventListener("click", () => {
+
+    document.querySelector(".category-btn.active")
+      .classList.remove("active");
+
+    button.classList.add("active");
+
+    activeCategory = button.dataset.category;
+
+    renderGames();
+
+  });
+
+});
+
+
+renderGames();
+
+
+</script>
+
+</body>
+</html>
